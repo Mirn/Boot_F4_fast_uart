@@ -13,7 +13,7 @@ type
  private
   CommandSend : tSFUboot_CommandSend;
 
-  firmware_buf : array[0.. $400000 - 1] of byte;
+  firmware_buf : array[0.. $4000000 - 1] of byte;
   firmware_size : cardinal;
   firmware_crc  : cardinal;
   firmware_addr : cardinal;
