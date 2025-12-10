@@ -937,6 +937,7 @@ begin
       begin
        if (isisoprog) then //for CP2102N-A02-GQFN24R
         begin
+         Log_add('CP210xRT_WriteLatch: tiny_send & isoprog variant');
          CP210xRT_WriteLatch(self.handle, $03, $00 xor invert); sleep(16);
          CP210xRT_WriteLatch(self.handle, $03, $03 xor invert); sleep(16);
          CP210xRT_WriteLatch(self.handle, $03, $02 xor invert); sleep(100);
@@ -944,6 +945,7 @@ begin
         end
        else
         begin
+         Log_add('CP210xRT_WriteLatch: tiny_send & non isoprog variant');
          CP210xRT_WriteLatch(self.handle, $03, $00 xor invert); sleep(16);
          CP210xRT_WriteLatch(self.handle, $03, $03 xor invert); sleep(16);
          CP210xRT_WriteLatch(self.handle, $03, $01 xor invert); sleep(100);
@@ -1027,7 +1029,7 @@ begin
  Log_add('Check isoProg_v1_ (swapped GPIO pins 0 and 1): ' + BoolToStr(isisoprog, true));
 
  kk := GetTickCount;
- while GetTickCount-kk<300 do
+ while GetTickCount-kk<50 do
   begin
    if check_stop then exit;
    sleep(1);
@@ -1056,14 +1058,16 @@ begin
         log_add('Activate_armka: reset by gpio');
         if (isisoprog) then //for CP2102N-A02-GQFN24R
          begin
-          CP210xRT_WriteLatch(self.handle, $03, $00); sleep(64);
-          CP210xRT_WriteLatch(self.handle, $03, $01); sleep(64);
+          Log_add('CP210xRT_WriteLatch: activate_armka & isoprog variant');
+          CP210xRT_WriteLatch(self.handle, $03, $00); sleep(16);
+          CP210xRT_WriteLatch(self.handle, $03, $01); sleep(32);
           CP210xRT_WriteLatch(self.handle, $03, $00); sleep(64);
          end
         else
          begin
-          CP210xRT_WriteLatch(self.handle, $03, $00); sleep(64);
-          CP210xRT_WriteLatch(self.handle, $03, $02); sleep(64);
+          Log_add('CP210xRT_WriteLatch: activate_armka & NON isoprog variant');
+          CP210xRT_WriteLatch(self.handle, $03, $00); sleep(16);
+          CP210xRT_WriteLatch(self.handle, $03, $02); sleep(32);
           CP210xRT_WriteLatch(self.handle, $03, $00); sleep(64);
          end;
         result := true;
@@ -1676,7 +1680,7 @@ go_activate:
   begin
 //   PurgeComm(handle, PURGE_RXCLEAR);
 //   PurgeComm(handle, PURGE_RXABORT);
-   com_read_data(nil, 1000, nil, 10);
+//   com_read_data(nil, 1000, nil, 10);
 //   PurgeComm(handle, PURGE_RXABORT);
 //   PurgeComm(handle, PURGE_RXCLEAR);
   end;
