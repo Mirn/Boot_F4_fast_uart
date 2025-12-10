@@ -128,6 +128,7 @@ const
  WRITE_BLOCK_SIZE = 2048;
 
 const
+ TIMEOUT_INFO = 1000;
  TIMEOUT_ERASE = 2000;
  TIMEOUT_WRITE = 300;
  TIMEOUT_RESTART = 500;
@@ -150,6 +151,7 @@ var
  readed : cardinal;
 begin
  firmware_size := 0;
+ log('firmware_load start...');
 
  FillChar(firmware_buf[0], sizeof(firmware_buf), $FF);
 
@@ -679,7 +681,10 @@ procedure tSFUboot.next_send;
 begin
  if task_done then exit;
  if GetTickCount < send_timeout then exit;
- send_timeout := GetTickCount + TIMEOUT_DEFAULT;
+ if info_done  = false then
+  send_timeout := GetTickCount + TIMEOUT_INFO
+ else
+  send_timeout := GetTickCount + TIMEOUT_DEFAULT;
 
  if info_done  = false then send_info() else
  if load_done  = false then firmware_load() else
