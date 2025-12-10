@@ -74,6 +74,8 @@ type
     procedure onLogBoot(sender:tobject; msg:string);
 
     procedure OnDone_OnError;
+    procedure OnDone;
+    procedure OnError;
 
     procedure settings_save;
     function settings_load:boolean;
@@ -152,8 +154,8 @@ begin
 
  boot := tSFUboot.create(sfu.send_command);
  boot.onLog := self.onLogBoot;
- boot.onERROR := self.OnDone_OnError;
- boot.onDone  := self.OnDone_OnError;
+ boot.onERROR := self.OnError;
+ boot.onDone  := self.OnDone;
  boot.tx_free_func := device.tx_free_bytes;
  boot.tx_reset_func := device.TX_fifo_blocks.reset;
 
@@ -166,15 +168,13 @@ begin
 
  milliseconds_start(cmd_ms_timer);
  milliseconds_start(dev_ms_timer);
+
+ ExitCode := 2; //for ABORT message to ARMKAprog
 end;
 
 
 procedure TForm1.FormClose(Sender: TObject; var Action: TCloseAction);
 begin
- if device.State <> link_idle then ExitCode := 2 else
- if boot.task_error then           ExitCode := 1 else
-  ExitCode := 0;
-
  if paramcount = 0 then
   settings_save;
 
@@ -361,6 +361,18 @@ begin
     if (boot.task_done =  true) and (boot.task_error =  true) then SetTaskbarProgressState(tbpsError);
     if (boot.task_done =  true) and (boot.task_error =  false) then SetTaskbarProgressState(tbpsNormal);
    end;
+end;
+
+procedure TForm1.OnDone;
+begin
+ ExitCode := 0;
+ self.OnDone_OnError();
+end;
+
+procedure TForm1.OnError;
+begin
+ ExitCode := 1;
+ self.OnDone_OnError();
 end;
 
 procedure TForm1.OnDone_OnError;
