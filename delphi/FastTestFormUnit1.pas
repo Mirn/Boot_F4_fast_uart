@@ -371,10 +371,10 @@ begin
  if ExitCheckBox.Checked then
   if (ErrorsKeepCheckBox.Checked = false) or (boot.task_error = false) then
    begin
-    sleep(100); Application.ProcessMessages;
-    sleep(100); Application.ProcessMessages;
-    sleep(100); Application.ProcessMessages;
-    sleep(100); Application.ProcessMessages;
+//    sleep(100); Application.ProcessMessages;
+//    sleep(100); Application.ProcessMessages;
+//    sleep(100); Application.ProcessMessages;
+//    sleep(100); Application.ProcessMessages;
 
     self.Close;
     exit;
