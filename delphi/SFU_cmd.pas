@@ -25,6 +25,7 @@ type
   recive_size : word;
   recive_body : pbyte;
   recive_crc : cardinal;
+  last_rx_data : byte;
 
   recive_timelimit : cardinal;
   recive_block_cnt : cardinal;
@@ -171,6 +172,7 @@ begin
  onParse := self.parse_start;
  recive_block_cnt := 0;
  recive_cnt := 0;
+ last_rx_data := 0;
 end;
 
 function  tSFUcmd.error_check(error_flag:boolean; msg:string; var stat:cardinal):boolean;
@@ -210,13 +212,16 @@ begin
  else
   begin
    inc(stat_error_start);
-   if (data = 13) or (length(info_string) > 128) then
+   if (data = 13) or (data = 10) or (length(info_string) > 128) then
     begin
-     if @onInfoString <> nil then
-      onInfoString(self, info_string);
+     if ((data = 13) and (last_rx_data <> 10)) or
+        ((data = 10) and (last_rx_data <> 13)) then
+      if @onInfoString <> nil then
+       onInfoString(self, info_string);
      info_string := '';
     end;
   end;
+ last_rx_data := data;
 end;
 
 procedure tSFUcmd.parse_info(data:byte);
